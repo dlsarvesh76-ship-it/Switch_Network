@@ -62,4 +62,39 @@ export class RewardManager {
       isReplay: !isFirstCompletion,
     };
   }
+
+  /**
+   * Award a one-time bonus when all levels in a stage are completed.
+   *
+   * @param {number} stageId
+   * @param {string} stageName
+   * @param {number[]} stageLevelIds
+   * @param {number[]} completedLevelIds
+   * @returns {{ awarded: boolean, stageId: number, stageName: string, bonusCoins: number }}
+   */
+  awardStageCompletion(stageId, stageName, stageLevelIds, completedLevelIds) {
+    const data = this.saveManager.getData();
+    if (!Array.isArray(data.claimedStageRewards)) {
+      data.claimedStageRewards = [];
+    }
+    if (data.claimedStageRewards.includes(stageId)) {
+      return { awarded: false, stageId, stageName, bonusCoins: 0 };
+    }
+
+    const allCleared = stageLevelIds.every((id) => completedLevelIds.includes(id));
+    if (!allCleared) {
+      return { awarded: false, stageId, stageName, bonusCoins: 0 };
+    }
+
+    const bonusCoins = 100 * stageId;
+    data.claimedStageRewards.push(stageId);
+    this.saveManager.addCoins(bonusCoins);
+
+    return {
+      awarded: true,
+      stageId,
+      stageName,
+      bonusCoins,
+    };
+  }
 }

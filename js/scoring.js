@@ -81,9 +81,9 @@ export class ScoreManager {
 
   getRank() {
     const total = this.getTotalScore();
-    if (total >= 9500) return 'S-CLASS';
-    if (total >= 7500) return 'A-CLASS';
-    if (total >= 5500) return 'B-CLASS';
+    if (total >= 42000) return 'S-CLASS';
+    if (total >= 32000) return 'A-CLASS';
+    if (total >= 22000) return 'B-CLASS';
     return 'C-CLASS';
   }
 

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <defs>
+    <radialGradient id="parchmentGrad" cx="50%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#F2E3C9"/>
+      <stop offset="100%" stop-color="#E8CBA5"/>
+    </radialGradient>
+    <linearGradient id="brassGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D6A91F"/>
+      <stop offset="100%" stop-color="#8A6310"/>
+    </linearGradient>
+  </defs>
+  <!-- Outer Leather & Brass Crest -->
+  <circle cx="80" cy="80" r="74" fill="#291711" stroke="url(#brassGrad)" stroke-width="6"/>
+  <circle cx="80" cy="80" r="64" fill="url(#parchmentGrad)" stroke="#B88D68" stroke-width="3"/>
+  <!-- Brass Corner Rivets -->
+  <circle cx="80" cy="22" r="3.5" fill="#D6A91F"/>
+  <circle cx="80" cy="138" r="3.5" fill="#D6A91F"/>
+  <circle cx="22" cy="80" r="3.5" fill="#D6A91F"/>
+  <circle cx="138" cy="80" r="3.5" fill="#D6A91F"/>
+  <!-- Network Links -->
+  <line x1="48" y1="54" x2="112" y2="54" stroke="#B88D68" stroke-width="5" stroke-linecap="round"/>
+  <line x1="48" y1="54" x2="80" y2="110" stroke="#B88D68" stroke-width="5" stroke-linecap="round"/>
+  <line x1="112" y1="54" x2="80" y2="110" stroke="#B88D68" stroke-width="5" stroke-linecap="round"/>
+  <!-- Switch Medallions -->
+  <circle cx="48" cy="54" r="14" fill="#71834B" stroke="#291711" stroke-width="3"/>
+  <circle cx="112" cy="54" r="14" fill="#D96B55" stroke="#291711" stroke-width="3"/>
+  <circle cx="80" cy="110" r="14" fill="#268C83" stroke="#291711" stroke-width="3"/>
+  <!-- Center Seal -->
+  <circle cx="80" cy="74" r="7" fill="#D6A91F" stroke="#291711" stroke-width="2"/>
+</svg>

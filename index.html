@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SWITCH NETWORK // PUZZLE G0020</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="theme.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <!-- Top HUD Bar (visible during gameplay) -->
+    <header id="hud-bar" class="hud-bar hidden">
+      <div class="hud-group hud-brand">
+        <span class="hud-tag">G0020</span>
+        <div class="hud-title-wrap">
+          <h1 class="hud-title">SWITCH NETWORK</h1>
+          <span id="hud-level-label" class="hud-subtitle">LVL 1 · SWITCH BASICS</span>
+        </div>
+        <span id="hud-difficulty-badge" class="badge badge-easy">EASY</span>
+      </div>
+
+      <div class="hud-group hud-metrics">
+        <div class="metric-card">
+          <span class="metric-label">COINS</span>
+          <span id="hud-coins" class="metric-value gold">0</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">SCORE</span>
+          <span id="hud-score" class="metric-value teal">0</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">TIME</span>
+          <span id="hud-timer" class="metric-value">02:00</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">MOVES</span>
+          <span id="hud-moves" class="metric-value">0 / 10</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">LEFT</span>
+          <span id="hud-remaining-moves" class="metric-value olive">10</span>
+        </div>
+        <div class="metric-card metric-progress-card">
+          <span class="metric-label">SYNC <span id="hud-progress-pct">0%</span></span>
+          <div class="progress-track">
+            <div id="hud-progress-fill" class="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-group hud-actions">
+        <button id="btn-hud-hint" class="btn btn-olive" title="Show Solution Hint (H)">HINT</button>
+        <button id="btn-hud-sound" class="btn btn-icon" title="Toggle Sound (M)">SFX: ON</button>
+        <button id="btn-hud-pause" class="btn btn-teal" title="Pause (ESC)">PAUSE</button>
+        <button id="btn-hud-restart" class="btn btn-gold" title="Restart Level (R)">RESTART</button>
+        <button id="btn-hud-menu" class="btn btn-ghost" title="Main Menu">MENU</button>
+      </div>
+    </header>
+
+    <!-- Hazard Warning Banner -->
+    <div id="hazard-banner" class="hazard-banner hidden">
+      <span class="hazard-pulse-dot"></span>
+      <span id="hazard-banner-text">HAZARD WARNING: SYSTEM INSTABILITY DETECTED</span>
+    </div>
+
+    <!-- Solution Hint Banner -->
+    <div id="hint-banner" class="hint-banner hidden">
+      <span class="hint-badge">HINT</span>
+      <span id="hint-banner-text">Solution: A → D</span>
+      <button id="btn-hint-close" class="btn btn-ghost btn-sm" title="Hide Hint">HIDE</button>
+    </div>
+
+    <!-- Main Stage: Canvas + Overlays -->
+    <main id="stage-container">
+      <canvas id="game-canvas" width="1280" height="720"></canvas>
+
+      <!-- Side State Comparison Panel (visible during gameplay) -->
+      <aside id="state-panel" class="state-panel hidden">
+        <div class="panel-section">
+          <div class="panel-header">
+            <span>TARGET CONFIG</span>
+            <span class="panel-chip chip-target">GOAL</span>
+          </div>
+          <div id="target-state-grid" class="state-grid"></div>
+        </div>
+        <div class="panel-divider"></div>
+        <div class="panel-section">
+          <div class="panel-header">
+            <span>CURRENT CONFIG</span>
+            <span class="panel-chip chip-live">LIVE</span>
+          </div>
+          <div id="current-state-grid" class="state-grid"></div>
+        </div>
+        <div class="panel-divider"></div>
+        <div class="panel-legend">
+          <div class="legend-item"><span class="dot dot-on"></span> ON</div>
+          <div class="legend-item"><span class="dot dot-off"></span> OFF</div>
+          <div class="legend-item"><span class="dot dot-locked"></span> LOCKED</div>
+          <div class="legend-item"><span class="dot dot-danger"></span> DANGER</div>
+        </div>
+      </aside>
+
+      <!-- Interactive Tutorial Banner (Level 1) -->
+      <div id="tutorial-banner" class="tutorial-banner hidden">
+        <div class="tutorial-step-badge" id="tutorial-step-badge">STEP 1/4</div>
+        <p id="tutorial-text">Click a switch or use Arrow Keys + ENTER to toggle it and its linked neighbors.</p>
+      </div>
+
+      <!-- Toast Feedback -->
+      <div id="toast-message" class="toast-message hidden"></div>
+
+      <!-- OVERLAY: Opening Logo / Splash Screen (Click anywhere to enter Main Menu) -->
+      <section id="screen-logo" class="overlay-screen opening-screen" title="Click anywhere to continue">
+        <div class="opening-container">
+          <div class="opening-logo-wrap">
+            <img
+              src="public/assets/images/game-logo.jpg"
+              alt="Switch Network - Connect the switches. Master the network."
+              class="opening-logo-img"
+            />
+          </div>
+          <p class="opening-prompt">CLICK ANYWHERE TO CONTINUE</p>
+        </div>
+      </section>
+
+      <!-- OVERLAY: Main Menu -->
+      <section id="screen-main-menu" class="overlay-screen hidden">
+        <div class="modal-card modal-hero">
+          <div class="hero-eyebrow">PUZZLE G0020 // GUILD ARCHIVE</div>
+          <h2 class="hero-title">SWITCH NETWORK</h2>
+          <p class="hero-desc">
+            Synchronize interconnected mechanical switches to match the target parchment blueprint.
+            Every activation toggles a switch and all its linked neighbors simultaneously.
+          </p>
+          <div class="menu-buttons">
+            <button id="btn-start-game" class="btn btn-teal btn-lg">START GAME</button>
+            <button id="btn-select-level" class="btn btn-olive btn-lg">SELECT LEVEL</button>
+            <button id="btn-main-shop" class="btn btn-gold btn-lg">BADGE SHOP</button>
+            <button id="btn-how-to-play" class="btn btn-coral btn-lg">HOW TO PLAY</button>
+            <button id="btn-main-settings" class="btn btn-ghost">SETTINGS</button>
+          </div>
+          <div class="controls-mini">
+            <span><strong>MOUSE:</strong> Click Switch</span>
+            <span><strong>ARROWS:</strong> Navigate</span>
+            <span><strong>ENTER / SPACE:</strong> Toggle</span>
+            <span><strong>R:</strong> Restart</span>
+            <span><strong>ESC:</strong> Pause</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- OVERLAY: Automatic / Interactive Tutorial (10 Steps) -->
+      <section id="screen-tutorial" class="overlay-screen hidden">
+        <div class="modal-card tutorial-modal">
+          <div class="tutorial-top-row">
+            <span id="tut-modal-step" class="hud-tag">STEP 1 OF 10</span>
+            <button id="btn-tut-skip" class="btn btn-ghost btn-sm">SKIP TUTORIAL</button>
+          </div>
+          <div class="tutorial-visual-row">
+            <span id="tut-modal-icon" class="tut-icon">🧭</span>
+            <h2 id="tut-modal-title" class="modal-title">Welcome to Switch Network</h2>
+          </div>
+          <p id="tut-modal-body" class="tut-body"></p>
+          <div class="progress-track tut-progress-track">
+            <div id="tut-modal-progress" class="progress-fill" style="width: 10%"></div>
+          </div>
+          <div class="modal-actions">
+            <button id="btn-tut-prev" class="btn btn-ghost">PREVIOUS</button>
+            <button id="btn-tut-replay" class="btn btn-gold">REPLAY</button>
+            <button id="btn-tut-next" class="btn btn-teal">NEXT</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- OVERLAY: Tutorial Complete -->
+      <section id="screen-tutorial-complete" class="overlay-screen hidden">
+        <div class="modal-card modal-compact">
+          <div class="status-pill status-success">TRAINING COMPLETE</div>
+          <h2 class="modal-title">READY FOR THE NETWORK</h2>
+          <p class="modal-desc">
+            You have learned the fundamentals of Switch Network. Proceeding to Sector Selection...
+          </p>
+          <div class="modal-actions">
+            <button id="btn-tut-enter-levels" class="btn btn-teal btn-lg">START PLAYING</button>
+            <button id="btn-tut-complete-replay" class="btn btn-ghost">REPLAY TUTORIAL</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- OVERLAY: Settings -->
+      <section id="screen-settings" class="overlay-screen hidden">
+        <div class="modal-card">
+          <h2 class="modal-title">WORKSHOP SETTINGS</h2>
+          <div class="settings-list">
+            <div class="settings-row">
+              <span>Sound Effects (SFX)</span>
+              <button id="btn-settings-sfx" class="btn btn-teal btn-sm">ON</button>
+            </div>
+            <div class="settings-row">
+              <span>Review Tutorial</span>
+              <button id="btn-settings-tutorial" class="btn btn-gold btn-sm">OPEN TUTORIAL</button>
+            </div>
+            <div class="settings-row">
+              <span>Reset Saved Progress</span>
+              <button id="btn-settings-reset" class="btn btn-coral btn-sm">RESET SAVE</button>
+            </div>
+          </div>
+
+          <div class="switch-themes-section">
+            <div class="switch-themes-header">
+              <h3>SWITCH THEMES</h3>
+              <span id="theme-equipped-label" class="hud-tag">EQUIPPED: ANTIQUE BRASS</span>
+            </div>
+            <div id="switch-theme-grid" class="switch-theme-grid"></div>
+            <div class="modal-actions">
+              <button id="btn-theme-apply" class="btn btn-teal btn-sm">APPLY THEME</button>
+              <button id="btn-theme-reset" class="btn btn-gold btn-sm">RESET TO DEFAULT</button>
+            </div>
+          </div>
+
+          <div class="modal-actions" style="margin-top: 14px;">
+            <button id="btn-settings-back" class="btn btn-ghost">BACK</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- OVERLAY: Level Selection -->
+      <section id="screen-level-select" class="overlay-screen hidden">
+        <div class="modal-card modal-wide">
+          <div class="modal-header-row">
+            <div>
+              <h2 class="modal-title">SELECT SECTOR // 6 LEVELS</h2>
+              <p class="modal-sub">Complete each sector to unlock the next. Earn Stars &amp; Coins on every victory.</p>
+            </div>
+            <div class="progress-pills">
+              <div class="total-score-pill">COINS: <span id="select-total-coins">0</span> 🪙</div>
+              <div class="total-score-pill">STARS: <span id="select-total-stars">0</span> / 18 ★</div>
+              <div class="total-score-pill">SCORE: <span id="select-total-score">0</span></div>
+            </div>
+          </div>
+          <div id="level-grid" class="level-grid"></div>
+          <div class="modal-actions">
+            <button id="btn-level-shop" class="btn btn-gold">BADGE SHOP</button>
+            <button id="btn-level-howto" class="btn btn-coral">HOW TO PLAY</button>
+            <button id="btn-level-select-back" class="btn btn-ghost">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- OVERLAY: Badge Shop -->
+      <section id="screen-badge-shop" class="overlay-screen hidden">
+        <div class="modal-card modal-wide">
+          <div class="modal-header-row">
+            <div>
+              <h2 class="modal-title">GUILD BADGE SHOP</h2>
+              <p class="modal-sub">Unlock badges via level achievements, then collect them using earned coins.</p>
+            </div>
+            <div class="total-score-pill">
+              COINS: <span id="shop-coin-balance">0</span> 🪙
+            </div>
+          </div>
+          <div id="badge-shop-grid" class="badge-shop-grid"></div>
+          <div class="modal-actions">
+            <button id="btn-shop-back" class="btn btn-ghost">BACK</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- OVERLAY: Level Instructions / Briefing -->
+      <section id="screen-level-instructions" class="overlay-screen hidden">
+        <div class="modal-card">
+          <div class="briefing-top">
+            <span id="brief-level-num" class="hud-tag">LEVEL 01</span>
+            <span id="brief-difficulty" class="badge badge-easy">EASY</span>
+          </div>
+          <h2 id="brief-title" class="modal-title">SWITCH BASICS</h2>
+          <p id="brief-description" class="modal-desc"></p>
+          <div class="brief-stats">
+            <div class="brief-stat">
+              <span class="stat-k">SWITCHES</span>
+              <span id="brief-switches" class="stat-v">5</span>
+            </div>
+            <div class="brief-stat">
+              <span class="stat-k">MOVE LIMIT</span>
+              <span id="brief-moves" class="stat-v">10</span>
+            </div>
+            <div class="brief-stat">
+              <span class="stat-k">TIME LIMIT</span>
+              <span id="brief-time" class="stat-v">120s</span>
+            </div>
+            <div class="brief-stat">
+              <span class="stat-k">HAZARDS</span>
+              <span id="brief-hazards" class="stat-v">NONE</span>
+            </div>
+          </div>
+          <div id="brief-tips" class="brief-tips"></div>
+          <div class="modal-actions">
+            <button id="btn-brief-start" class="btn btn-teal btn-lg">ENGAGE NETWORK</button>
+            <button id="btn-brief-back" class="btn btn-ghost">LEVEL SELECT</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- OVERLAY: Pause Screen -->
+      <section id="screen-pause" class="overlay-screen hidden">
+        <div class="modal-card modal-compact">
+          <h2 class="modal-title">WORKSHOP PAUSED</h2>
+          <p class="modal-desc">Clockwork timer and hazard cycles are suspended.</p>
+          <div class="menu-buttons">
+            <button id="btn-resume" class="btn btn-teal">RESUME</button>
+            <button id="btn-pause-restart" class="btn btn-gold">RESTART LEVEL</button>
+            <button id="btn-pause-howto" class="btn btn-coral">HOW TO PLAY</button>
+            <button id="btn-pause-levels" class="btn btn-olive">SELECT LEVEL</button>
+            <button id="btn-pause-menu" class="btn btn-ghost">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- OVERLAY: Level Completed -->
+      <section id="screen-level-complete" class="overlay-screen hidden">
+        <div class="modal-card">
+          <div class="status-pill status-success">NETWORK SYNCHRONIZED</div>
+          <h2 id="complete-title" class="modal-title">LEVEL 1 COMPLETE</h2>
+          <div id="complete-stars" class="complete-stars">★★★</div>
+          <div class="reward-summary-row">
+            <div class="reward-pill">COINS EARNED: <strong id="sc-coins-earned">+0</strong> 🪙</div>
+            <div class="reward-pill">TIME USED: <strong id="sc-time-used">0s</strong></div>
+            <div class="reward-pill">MOVES USED: <strong id="sc-moves-used">0</strong></div>
+          </div>
+          <div id="complete-new-badges" class="new-badges-box hidden"></div>
+          <div class="score-breakdown">
+            <div class="score-row"><span>Base Completion</span><span id="sc-base">+500</span></div>
+            <div class="score-row"><span>Move Efficiency Bonus</span><span id="sc-moves">+0</span></div>
+            <div class="score-row"><span>Time Remaining Bonus</span><span id="sc-time">+0</span></div>
+            <div class="score-row"><span>Hazard Avoidance Bonus</span><span id="sc-hazard">+0</span></div>
+            <div class="score-row score-total"><span>LEVEL SCORE</span><span id="sc-level-total">0</span></div>
+            <div class="score-row score-cumulative"><span>CUMULATIVE SCORE</span><span id="sc-cumulative">0</span></div>
+          </div>
+          <div class="modal-actions">
+            <button id="btn-next-level" class="btn btn-teal btn-lg">NEXT LEVEL</button>
+            <button id="btn-complete-shop" class="btn btn-gold">BADGE SHOP</button>
+            <button id="btn-complete-replay" class="btn btn-olive">REPLAY</button>
+            <button id="btn-complete-levels" class="btn btn-ghost">LEVELS</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- OVERLAY: Game Over -->
+      <section id="screen-game-over" class="overlay-screen hidden">
+        <div class="modal-card">
+          <div class="status-pill status-fail">SYNCHRONIZATION FAILED</div>
+          <h2 class="modal-title">SYSTEM FAILURE</h2>
+          <p id="gameover-reason" class="gameover-reason">Countdown timer reached zero.</p>
+          <div class="modal-actions">
+            <button id="btn-gameover-restart" class="btn btn-teal btn-lg">INSTANT RESTART</button>
+            <button id="btn-gameover-levels" class="btn btn-olive">LEVEL SELECT</button>
+            <button id="btn-gameover-menu" class="btn btn-ghost">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- OVERLAY: Final Victory -->
+      <section id="screen-final-victory" class="overlay-screen hidden">
+        <div class="modal-card modal-victory">
+          <div class="status-pill status-victory">ALL 6 SECTORS SYNCHRONIZED</div>
+          <h2 class="hero-title">NETWORK MASTERED</h2>
+          <p class="hero-desc">
+            You have stabilized the entire Switch Network (Puzzle G0020) across all six security tiers!
+          </p>
+          <div class="victory-stats">
+            <div class="brief-stat">
+              <span class="stat-k">FINAL SCORE</span>
+              <span id="victory-total-score" class="stat-v teal">0</span>
+            </div>
+            <div class="brief-stat">
+              <span class="stat-k">OPERATOR RANK</span>
+              <span id="victory-rank" class="stat-v olive">S-CLASS</span>
+            </div>
+            <div class="brief-stat">
+              <span class="stat-k">TOTAL COINS</span>
+              <span id="victory-total-coins" class="stat-v gold">0</span>
+            </div>
+            <div class="brief-stat">
+              <span class="stat-k">TOTAL STARS</span>
+              <span id="victory-total-stars" class="stat-v gold">0 / 18</span>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button id="btn-victory-shop" class="btn btn-gold btn-lg">BADGE SHOP</button>
+            <button id="btn-victory-play-again" class="btn btn-teal btn-lg">PLAY AGAIN</button>
+            <button id="btn-victory-menu" class="btn btn-ghost btn-lg">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Controls Footer (visible during gameplay) -->
+    <footer id="controls-footer" class="controls-footer hidden">
+      <span><strong>LMB:</strong> Toggle Switch</span>
+      <span><strong>ARROWS:</strong> Select Switch</span>
+      <span><strong>ENTER / SPACE:</strong> Activate</span>
+      <span><strong>H:</strong> Hint</span>
+      <span><strong>R:</strong> Restart</span>
+      <span><strong>ESC:</strong> Pause</span>
+      <span><strong>M:</strong> Mute SFX</span>
+    </footer>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

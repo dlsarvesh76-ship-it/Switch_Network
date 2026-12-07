@@ -15,7 +15,7 @@ export const BADGE_CATALOG = [
     id: 'circuit_master',
     name: 'Circuit Master',
     icon: '⚙️',
-    description: 'Complete Sector 3 (Network Complexity).',
+    description: 'Complete Stage 2 (Level 10: Network Master).',
     price: 60,
   },
   {
@@ -36,14 +36,14 @@ export const BADGE_CATALOG = [
     id: 'hazard_survivor',
     name: 'Hazard Survivor',
     icon: '🛡️',
-    description: 'Clear a hazard sector (Level 4–6) with zero hazard collisions.',
+    description: 'Clear a hazard sector (Level 11–20) with zero hazard collisions.',
     price: 110,
   },
   {
     id: 'puzzle_champion',
     name: 'Puzzle Champion',
     icon: '👑',
-    description: 'Complete all six sectors of Switch Network.',
+    description: 'Complete all twenty sectors of Switch Network.',
     price: 150,
   },
 ];
@@ -96,13 +96,13 @@ export class AchievementManager {
     };
 
     tryUnlock('first_victory', levelId >= 1);
-    tryUnlock('circuit_master', levelId >= 3 || completedLevelIds.includes(3));
+    tryUnlock('circuit_master', levelId >= 10 || completedLevelIds.includes(10));
     tryUnlock('speed_solver', timeLimit > 0 && timeRemaining / timeLimit >= 0.6);
     tryUnlock('perfect_network', stars >= 3);
     tryUnlock('hazard_survivor', hasHazards && hazardAvoided);
     tryUnlock(
       'puzzle_champion',
-      [1, 2, 3, 4, 5, 6].every((id) => completedLevelIds.includes(id))
+      Array.from({ length: 20 }, (_, i) => i + 1).every((id) => completedLevelIds.includes(id))
     );
 
     if (newlyUnlocked.length > 0) {

@@ -16,6 +16,7 @@ export function createDefaultSaveData() {
     coins: 0,
     purchasedBadges: [],
     unlockedAchievements: [],
+    claimedStageRewards: [],
     selectedSwitchTheme: 'antique_brass',
     settings: {
       sfxEnabled: true,
@@ -46,10 +47,10 @@ export class SaveManager {
       return {
         tutorialCompleted: Boolean(parsed.tutorialCompleted) || tutFlag,
         unlockedLevels: Array.isArray(parsed.unlockedLevels) && parsed.unlockedLevels.length > 0
-          ? Array.from(new Set([1, ...parsed.unlockedLevels.filter((n) => Number.isInteger(n) && n >= 1 && n <= 6)]))
+          ? Array.from(new Set([1, ...parsed.unlockedLevels.filter((n) => Number.isInteger(n) && n >= 1 && n <= 20)]))
           : [1],
         completedLevels: Array.isArray(parsed.completedLevels)
-          ? Array.from(new Set(parsed.completedLevels.filter((n) => Number.isInteger(n) && n >= 1 && n <= 6)))
+          ? Array.from(new Set(parsed.completedLevels.filter((n) => Number.isInteger(n) && n >= 1 && n <= 20)))
           : [],
         bestScores: parsed.bestScores && typeof parsed.bestScores === 'object' ? { ...parsed.bestScores } : {},
         stars: parsed.stars && typeof parsed.stars === 'object' ? { ...parsed.stars } : {},
@@ -61,6 +62,9 @@ export class SaveManager {
           : [],
         unlockedAchievements: Array.isArray(parsed.unlockedAchievements)
           ? Array.from(new Set(parsed.unlockedAchievements.filter((s) => typeof s === 'string')))
+          : [],
+        claimedStageRewards: Array.isArray(parsed.claimedStageRewards)
+          ? Array.from(new Set(parsed.claimedStageRewards.filter((n) => Number.isInteger(n) && n >= 1 && n <= 4)))
           : [],
         selectedSwitchTheme: typeof parsed.selectedSwitchTheme === 'string'
           ? parsed.selectedSwitchTheme

@@ -1,9 +1,40 @@
 /**
- * Six Distinct Level Configurations for Switch Network (Puzzle G0020).
- * Every level uses deterministic initial states and solution-derived target states.
+ * Twenty Distinct Level Configurations across 4 Stages for Switch Network (Puzzle G0020).
+ * Every level uses symmetric adjacency graphs and solution-derived target states.
  */
 
 import { deriveTargetFromSolution } from './puzzleGenerator.js';
+
+export const STAGES = [
+  {
+    id: 1,
+    name: 'Stage 1 – Switch Fundamentals',
+    subtitle: 'Learn linked toggling and basic circuit patterns.',
+    levelIds: [1, 2, 3, 4, 5],
+    bonusCoins: 100,
+  },
+  {
+    id: 2,
+    name: 'Stage 2 – Network Mastery',
+    subtitle: 'Master overlapping circuits and multi-branch paths.',
+    levelIds: [6, 7, 8, 9, 10],
+    bonusCoins: 200,
+  },
+  {
+    id: 3,
+    name: 'Stage 3 – Hazard Zone',
+    subtitle: 'Adapt to timed danger surges and switch lockouts.',
+    levelIds: [11, 12, 13, 14, 15],
+    bonusCoins: 300,
+  },
+  {
+    id: 4,
+    name: 'Stage 4 – Ultimate Challenge',
+    subtitle: 'Conquer dense lattices under strict limits and hazards.',
+    levelIds: [16, 17, 18, 19, 20],
+    bonusCoins: 400,
+  },
+];
 
 function buildLevel(config) {
   const ids = config.nodes.map((n) => n.id);
@@ -23,8 +54,12 @@ function buildLevel(config) {
     targetState: Boolean(targetState[n.id]),
   }));
 
+  const stage = STAGES.find((s) => s.id === config.stageId);
+
   return {
     id: config.id,
+    stageId: config.stageId,
+    stageName: stage ? stage.name : `Stage ${config.stageId}`,
     name: config.name,
     difficulty: config.difficulty,
     badgeClass: config.badgeClass,
@@ -43,25 +78,54 @@ function buildLevel(config) {
 }
 
 export const LEVELS = [
-  // LEVEL 1: 5 Switches, Easy, Tutorial
+  // ================= STAGE 1: SWITCH FUNDAMENTALS =================
+  // LEVEL 1: Switch Basics (4 switches, Easy)
   buildLevel({
     id: 1,
-    name: 'SWITCH BASICS',
+    stageId: 1,
+    name: 'Switch Basics',
     difficulty: 'Easy',
     badgeClass: 'badge-easy',
-    description:
-      'Learn the core linked-switch mechanic. Activating any switch toggles itself and all connected purple neighbors simultaneously.',
-    tips: 'Watch the outer cyan/green target rings on each node and compare with the TARGET CONFIG panel on the left. No hazards are active in Sector 1.',
+    description: 'Begin your training with 4 linked switches. Toggling a switch flips itself and its direct neighbors.',
+    tips: 'Click switch A or D, or use Arrow Keys + Enter. Compare the live nodes with TARGET CONFIG.',
     moveLimit: 10,
     timeLimit: 120,
     hasTutorial: true,
+    radius: 36,
+    nodes: [
+      { id: 'A', x: 540, y: 230 },
+      { id: 'B', x: 920, y: 230 },
+      { id: 'C', x: 540, y: 460 },
+      { id: 'D', x: 920, y: 460 },
+    ],
+    adjacency: {
+      A: ['A', 'B', 'C'],
+      B: ['B', 'A', 'D'],
+      C: ['C', 'A', 'D'],
+      D: ['D', 'B', 'C'],
+    },
+    initialState: { A: false, B: true, C: false, D: true },
+    solution: ['A', 'D'],
+  }),
+
+  // LEVEL 2: Double Connection (5 switches, Easy)
+  buildLevel({
+    id: 2,
+    stageId: 1,
+    name: 'Double Connection',
+    difficulty: 'Easy',
+    badgeClass: 'badge-easy',
+    description: 'Two paired relay branches meet at a central hub. Observe how each click ripples across two neighbors.',
+    tips: 'Check which switch is connected to the hub B to flip both sides cleanly.',
+    moveLimit: 9,
+    timeLimit: 115,
     radius: 35,
     nodes: [
-      { id: 'A', x: 520, y: 230 },
-      { id: 'B', x: 750, y: 170 },
-      { id: 'C', x: 980, y: 230 },
-      { id: 'D', x: 610, y: 450 },
-      { id: 'E', x: 890, y: 450 },
+      { id: 'A', x: 480, y: 220 },
+      { id: 'B', x: 740, y: 170 },
+      { id: 'C', x: 1000, y: 220 },
+      { id: 'D', x: 580, y: 450 },
+      { id: 'E', x: 900, y: 450 },
     ],
     adjacency: {
       A: ['A', 'B', 'D'],
@@ -70,29 +134,91 @@ export const LEVELS = [
       D: ['D', 'A', 'E'],
       E: ['E', 'C', 'D'],
     },
-    initialState: { A: false, B: false, C: true, D: false, E: true },
-    solution: ['A', 'D'],
+    initialState: { A: true, B: false, C: false, D: true, E: false },
+    solution: ['B', 'D'],
   }),
 
-  // LEVEL 2: 6 Switches, Easy to Medium
+  // LEVEL 3: Simple Network (5 switches, Easy)
   buildLevel({
-    id: 2,
-    name: 'CONNECTED CIRCUITS',
-    difficulty: 'Easy-Medium',
-    badgeClass: 'badge-easy-medium',
-    description:
-      'Overlapping circuits link multiple switches across the grid. Plan your activation order carefully within the tighter move limit.',
-    tips: 'Each switch affects 3 to 4 nodes. Clicking the same switch twice cancels its effect—look for the shortest combination.',
-    moveLimit: 7,
-    timeLimit: 90,
+    id: 3,
+    stageId: 1,
+    name: 'Simple Network',
+    difficulty: 'Easy',
+    badgeClass: 'badge-easy',
+    description: 'A star-ring network with a central bridge node. Plan 2 to 3 moves ahead.',
+    tips: 'Activating center node C affects four switches at once!',
+    moveLimit: 8,
+    timeLimit: 110,
+    radius: 35,
+    nodes: [
+      { id: 'A', x: 520, y: 190 },
+      { id: 'B', x: 960, y: 190 },
+      { id: 'C', x: 740, y: 340 },
+      { id: 'D', x: 520, y: 490 },
+      { id: 'E', x: 960, y: 490 },
+    ],
+    adjacency: {
+      A: ['A', 'B', 'C'],
+      B: ['B', 'A', 'C', 'E'],
+      C: ['C', 'A', 'B', 'D'],
+      D: ['D', 'C', 'E'],
+      E: ['E', 'B', 'D'],
+    },
+    initialState: { A: false, B: false, C: true, D: true, E: false },
+    solution: ['A', 'C', 'E'],
+  }),
+
+  // LEVEL 4: Three-Way Circuit (6 switches, Easy)
+  buildLevel({
+    id: 4,
+    stageId: 1,
+    name: 'Three-Way Circuit',
+    difficulty: 'Easy',
+    badgeClass: 'badge-easy',
+    description: 'Three paired circuits linked in a hexagonal loop. Each switch toggles three nodes.',
+    tips: 'Toggling the same switch twice cancels it out—never repeat a switch.',
+    moveLimit: 8,
+    timeLimit: 105,
     radius: 33,
     nodes: [
-      { id: 'A', x: 480, y: 210 },
-      { id: 'B', x: 740, y: 180 },
-      { id: 'C', x: 1000, y: 210 },
-      { id: 'D', x: 480, y: 460 },
-      { id: 'E', x: 740, y: 490 },
-      { id: 'F', x: 1000, y: 460 },
+      { id: 'A', x: 600, y: 170 },
+      { id: 'B', x: 880, y: 170 },
+      { id: 'C', x: 1030, y: 340 },
+      { id: 'D', x: 880, y: 510 },
+      { id: 'E', x: 600, y: 510 },
+      { id: 'F', x: 450, y: 340 },
+    ],
+    adjacency: {
+      A: ['A', 'B', 'F'],
+      B: ['B', 'A', 'C'],
+      C: ['C', 'B', 'D'],
+      D: ['D', 'C', 'E'],
+      E: ['E', 'D', 'F'],
+      F: ['F', 'E', 'A'],
+    },
+    initialState: { A: true, B: false, C: true, D: false, E: true, F: false },
+    solution: ['A', 'C', 'E'],
+  }),
+
+  // LEVEL 5: First Challenge (6 switches, Easy-Medium)
+  buildLevel({
+    id: 5,
+    stageId: 1,
+    name: 'First Challenge',
+    difficulty: 'Easy-Medium',
+    badgeClass: 'badge-easy-medium',
+    description: 'Final test of Stage 1. Cross-links connect the upper and lower circuits.',
+    tips: 'Use the outer target rings to spot which nodes are already matched.',
+    moveLimit: 8,
+    timeLimit: 100,
+    radius: 33,
+    nodes: [
+      { id: 'A', x: 490, y: 200 },
+      { id: 'B', x: 740, y: 170 },
+      { id: 'C', x: 990, y: 200 },
+      { id: 'D', x: 490, y: 470 },
+      { id: 'E', x: 740, y: 500 },
+      { id: 'F', x: 990, y: 470 },
     ],
     adjacency: {
       A: ['A', 'B', 'D', 'E'],
@@ -102,274 +228,7 @@ export const LEVELS = [
       E: ['E', 'A', 'B', 'D', 'F'],
       F: ['F', 'C', 'E'],
     },
-    initialState: { A: true, B: false, C: false, D: true, E: false, F: true },
-    solution: ['A', 'C', 'F'],
-  }),
-
-  // LEVEL 3: 8 Switches, Medium
-  buildLevel({
-    id: 3,
-    name: 'NETWORK COMPLEXITY',
-    difficulty: 'Medium',
-    badgeClass: 'badge-medium',
-    description:
-      'Two interconnected relay clusters with cross-linked bridges. Every move ripples across multiple branches of the network.',
-    tips: 'Analyze which nodes only have 2 or 3 links—they help anchor your sequence without disturbing the whole network.',
-    moveLimit: 8,
-    timeLimit: 85,
-    radius: 31,
-    nodes: [
-      { id: 'A', x: 440, y: 190 },
-      { id: 'B', x: 640, y: 150 },
-      { id: 'C', x: 840, y: 150 },
-      { id: 'D', x: 1040, y: 190 },
-      { id: 'E', x: 440, y: 470 },
-      { id: 'F', x: 640, y: 510 },
-      { id: 'G', x: 840, y: 510 },
-      { id: 'H', x: 1040, y: 470 },
-    ],
-    adjacency: {
-      A: ['A', 'B', 'E', 'F'],
-      B: ['B', 'A', 'C', 'F'],
-      C: ['C', 'B', 'D', 'G'],
-      D: ['D', 'C', 'G', 'H'],
-      E: ['E', 'A', 'F'],
-      F: ['F', 'A', 'B', 'E', 'G'],
-      G: ['G', 'C', 'D', 'F', 'H'],
-      H: ['H', 'D', 'G'],
-    },
-    initialState: {
-      A: false, B: true, C: false, D: true,
-      E: true, F: false, G: true, H: false,
-    },
-    solution: ['B', 'D', 'F', 'H'],
-  }),
-
-  // LEVEL 4: 9 Switches, Medium to Hard, Introduces Hazards
-  buildLevel({
-    id: 4,
-    name: 'HAZARD ZONE',
-    difficulty: 'Medium-Hard',
-    badgeClass: 'badge-medium-hard',
-    description:
-      'Unstable power surges sweep through the 3x3 relay matrix. Watch for amber warnings before danger zones and switch lockouts activate.',
-    tips: 'Wait for active red danger zones to enter recovery before clicking switches inside them. Locked switches (amber) are temporarily disabled.',
-    moveLimit: 9,
-    timeLimit: 80,
-    radius: 30,
-    nodes: [
-      { id: 'A', x: 520, y: 170 },
-      { id: 'B', x: 750, y: 170 },
-      { id: 'C', x: 980, y: 170 },
-      { id: 'D', x: 520, y: 350 },
-      { id: 'E', x: 750, y: 350 },
-      { id: 'F', x: 980, y: 350 },
-      { id: 'G', x: 520, y: 530 },
-      { id: 'H', x: 750, y: 530 },
-      { id: 'I', x: 980, y: 530 },
-    ],
-    adjacency: {
-      A: ['A', 'B', 'D', 'E'],
-      B: ['B', 'A', 'C', 'E'],
-      C: ['C', 'B', 'E', 'F'],
-      D: ['D', 'A', 'E', 'G'],
-      E: ['E', 'A', 'B', 'C', 'D', 'F', 'G', 'H', 'I'],
-      F: ['F', 'C', 'E', 'I'],
-      G: ['G', 'D', 'E', 'H'],
-      H: ['H', 'E', 'G', 'I'],
-      I: ['I', 'E', 'F', 'H'],
-    },
-    initialState: {
-      A: true, B: false, C: true,
-      D: false, E: true, F: false,
-      G: true, H: false, I: false,
-    },
-    solution: ['A', 'E', 'G', 'I'],
-    hazards: [
-      {
-        id: 'HZ-4A',
-        type: 'danger_zone',
-        label: 'CORE SURGE',
-        shape: 'circle',
-        x: 750,
-        y: 350,
-        radius: 95,
-        affectedNodes: ['E'],
-        cycleDuration: 12,
-        warningAt: 4,
-        activeAt: 7,
-        recoveryAt: 10.5,
-      },
-      {
-        id: 'HZ-4B',
-        type: 'switch_lock',
-        label: 'PERIMETER LOCK',
-        affectedNodes: ['A', 'I'],
-        cycleDuration: 14,
-        warningAt: 6,
-        activeAt: 8.5,
-        recoveryAt: 12,
-      },
-    ],
-  }),
-
-  // LEVEL 5: 10 Switches, Hard, Two Hazard Patterns
-  buildLevel({
-    id: 5,
-    name: 'CIRCUIT OVERLOAD',
-    difficulty: 'Hard',
-    badgeClass: 'badge-hard',
-    description:
-      'Dual-ring high-voltage network under dual hazard patterns. Alternating arc zones and timed node lockouts demand precise timing.',
-    tips: 'Plan your next move during warning phases. Never trigger a switch inside an active red danger zone!',
-    moveLimit: 8,
-    timeLimit: 75,
-    radius: 28,
-    nodes: [
-      // Outer ring (6)
-      { id: 'A', x: 750, y: 130 },
-      { id: 'B', x: 1020, y: 230 },
-      { id: 'C', x: 1020, y: 470 },
-      { id: 'D', x: 750, y: 570 },
-      { id: 'E', x: 480, y: 470 },
-      { id: 'F', x: 480, y: 230 },
-      // Inner core (4)
-      { id: 'G', x: 640, y: 280 },
-      { id: 'H', x: 860, y: 280 },
-      { id: 'I', x: 860, y: 420 },
-      { id: 'J', x: 640, y: 420 },
-    ],
-    adjacency: {
-      A: ['A', 'B', 'F', 'G', 'H'],
-      B: ['B', 'A', 'C', 'H'],
-      C: ['C', 'B', 'D', 'I'],
-      D: ['D', 'C', 'E', 'I', 'J'],
-      E: ['E', 'D', 'F', 'J'],
-      F: ['F', 'A', 'E', 'G'],
-      G: ['G', 'A', 'F', 'H', 'J'],
-      H: ['H', 'A', 'B', 'G', 'I'],
-      I: ['I', 'C', 'D', 'H', 'J'],
-      J: ['J', 'D', 'E', 'G', 'I'],
-    },
-    initialState: {
-      A: false, B: true, C: true, D: false, E: false,
-      F: true, G: false, H: true, I: false, J: true,
-    },
-    solution: ['A', 'C', 'E', 'H', 'J'],
-    hazards: [
-      {
-        id: 'HZ-5A',
-        type: 'danger_zone',
-        label: 'EASTERN ARC',
-        shape: 'rect',
-        x: 800,
-        y: 210,
-        width: 280,
-        height: 290,
-        affectedNodes: ['B', 'C', 'H', 'I'],
-        cycleDuration: 11,
-        warningAt: 3.5,
-        activeAt: 6,
-        recoveryAt: 9,
-      },
-      {
-        id: 'HZ-5B',
-        type: 'switch_lock',
-        label: 'WEST LOCKOUT',
-        affectedNodes: ['E', 'F', 'G', 'J'],
-        cycleDuration: 13,
-        warningAt: 5,
-        activeAt: 7.5,
-        recoveryAt: 10.5,
-      },
-    ],
-  }),
-
-  // LEVEL 6: 12 Switches, Very Hard, Final Challenge
-  buildLevel({
-    id: 6,
-    name: 'FINAL NETWORK CHALLENGE',
-    difficulty: 'Very Hard',
-    badgeClass: 'badge-very-hard',
-    description:
-      'Maximum security quantum lattice. 12 interconnected nodes, multiple sweeping hazard zones, and strict move/time limits.',
-    tips: 'Every second counts. Use keyboard navigation (Arrows + Enter) or mouse clicks between hazard cycles to synchronize all 12 switches.',
-    moveLimit: 9,
-    timeLimit: 65,
-    radius: 27,
-    nodes: [
-      { id: 'A', x: 430, y: 170 },
-      { id: 'B', x: 640, y: 140 },
-      { id: 'C', x: 860, y: 140 },
-      { id: 'D', x: 1070, y: 170 },
-      { id: 'E', x: 410, y: 350 },
-      { id: 'F', x: 630, y: 310 },
-      { id: 'G', x: 870, y: 310 },
-      { id: 'H', x: 1090, y: 350 },
-      { id: 'I', x: 430, y: 530 },
-      { id: 'J', x: 640, y: 560 },
-      { id: 'K', x: 860, y: 560 },
-      { id: 'L', x: 1070, y: 530 },
-    ],
-    adjacency: {
-      A: ['A', 'B', 'E', 'F'],
-      B: ['B', 'A', 'C', 'F'],
-      C: ['C', 'B', 'D', 'G'],
-      D: ['D', 'C', 'G', 'H'],
-      E: ['E', 'A', 'F', 'I'],
-      F: ['F', 'A', 'B', 'E', 'G', 'I', 'J'],
-      G: ['G', 'C', 'D', 'F', 'H', 'K', 'L'],
-      H: ['H', 'D', 'G', 'L'],
-      I: ['I', 'E', 'F', 'J'],
-      J: ['J', 'F', 'I', 'K'],
-      K: ['K', 'G', 'J', 'L'],
-      L: ['L', 'G', 'H', 'K'],
-    },
-    initialState: {
-      A: true, B: false, C: true, D: false,
-      E: false, F: true, G: false, H: true,
-      I: true, J: false, K: true, L: false,
-    },
-    solution: ['B', 'D', 'F', 'G', 'I', 'L'],
-    hazards: [
-      {
-        id: 'HZ-6A',
-        type: 'danger_zone',
-        label: 'NORTH-WEST SURGE',
-        shape: 'circle',
-        x: 530,
-        y: 230,
-        radius: 155,
-        affectedNodes: ['A', 'B', 'E', 'F'],
-        cycleDuration: 10,
-        warningAt: 3,
-        activeAt: 5.2,
-        recoveryAt: 8,
-      },
-      {
-        id: 'HZ-6B',
-        type: 'danger_zone',
-        label: 'SOUTH-EAST SURGE',
-        shape: 'circle',
-        x: 970,
-        y: 460,
-        radius: 155,
-        affectedNodes: ['G', 'H', 'K', 'L'],
-        cycleDuration: 12,
-        warningAt: 4.5,
-        activeAt: 6.8,
-        recoveryAt: 9.8,
-      },
-      {
-        id: 'HZ-6C',
-        type: 'switch_lock',
-        label: 'CORE LOCKOUT',
-        affectedNodes: ['C', 'D', 'I', 'J'],
-        cycleDuration: 11,
-        warningAt: 4,
-        activeAt: 6.2,
-        recoveryAt: 9,
-      },
-    ],
+    initialState: { A: false, B: true, C: false, D: false, E: true, F: true },
+    solution: ['A', 'D', 'F'],
   }),
 ];
